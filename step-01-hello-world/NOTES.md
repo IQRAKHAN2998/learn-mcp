@@ -8,8 +8,8 @@ This is a remote MCP server built with TypeScript, Cloudflare Workers, and the M
 
 ### Available Tools
 
-- `greet` — Greets a person by name.
-- `get_time` — Returns the current time in a specified timezone.
+- `greet` — Greets a person by name. Input: `name` (required, non-empty).
+- `get_time` — Returns the current time, in UTC or in an IANA timezone such as `Asia/Karachi`. Input: `timezone` (optional). An unknown timezone returns a tool error.
 
 ## What I Learned
 
@@ -25,10 +25,19 @@ This is a remote MCP server built with TypeScript, Cloudflare Workers, and the M
 | Zod | Input validation ke liye. |
 | Cloudflare Vitest Plugin | Cloudflare Workers ki testing ke liye. |
 
-## Run Locally
+## Setup
+
+Requirements: Node.js 24.22.1 or later, and pnpm.
 
 ```bash
 pnpm install
+```
+
+`wrangler` must be version 4.177.0 or later. Older versions do not support the `compatibility_date` in `wrangler.jsonc` and fail at startup with "newest date supported by this server binary".
+
+## Run Locally
+
+```bash
 pnpm dev
 ```
 
@@ -43,16 +52,39 @@ pnpm typecheck
 ## Run Tests
 
 ```bash
-pnpm test
+pnpm exec vitest run
 ```
 
-The test verifies 20 concurrent `greet` tool calls with different names.
+The test verifies 20 concurrent `greet` tool calls with different names, and that each response carries only its own name. Use `vitest run` (not `pnpm test`, which watches for file changes).
+
+## Test with the MCP Inspector
+
+Run the server with `pnpm dev`, then in a second terminal:
+
+```bash
+npx @modelcontextprotocol/inspector --cli http://localhost:8787/mcp --method tools/list
+npx @modelcontextprotocol/inspector --cli http://localhost:8787/mcp --method tools/call --tool-name greet --tool-arg name=Ayesha
+npx @modelcontextprotocol/inspector --cli http://localhost:8787/mcp --method tools/call --tool-name get_time --tool-arg timezone=Asia/Karachi
+```
+
+Or open the Inspector UI with `npx @modelcontextprotocol/inspector`, choose **Streamable HTTP**, and enter the URL above.
 
 ## Deploy to Cloudflare
 
+Log in once, then deploy:
+
 ```bash
+pnpm exec wrangler login
 pnpm deploy
 ```
+
+The deploy output prints the Worker URL. The MCP URL is that URL plus `/mcp`.
+
+## Troubleshooting
+
+- **`fetch failed` in the Inspector:** `pnpm dev` is not running, or the URL is wrong. Check for `Ready on http://localhost:8787`.
+- **`Method not allowed` in the browser:** expected. The `/mcp` endpoint accepts POST only, so open it through the Inspector, not the browser address bar.
+- **Compatibility date error:** update Wrangler with `pnpm add -D wrangler@latest`, then run `pnpm typecheck`.
 
 ## Architecture
 

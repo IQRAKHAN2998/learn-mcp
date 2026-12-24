@@ -1,7 +1,8 @@
-interface Env {}
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
+
+interface Env {}
 
 function createServer() {
   const server = new McpServer({
@@ -12,9 +13,14 @@ function createServer() {
   server.registerTool(
     "greet",
     {
-      description: "Greet a person by name with a friendly message",
+      description:
+        "Return a friendly greeting for one person. Use when the user asks to greet, welcome or say hello to someone by name.",
       inputSchema: {
-        name: z.string().describe("Name of the person to greet"),
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .describe("The person's name, for example 'Ayesha'. Required."),
       },
     },
     async ({ name }) => {
@@ -27,16 +33,45 @@ function createServer() {
   server.registerTool(
     "get_time",
     {
-      description: "Get the current time, optionally in a specific IANA timezone like Asia/Karachi",
+      description:
+        "Return the current date and time. Use when the user asks what time or date it is, optionally in a named place's timezone. Returns UTC when no timezone is given.",
       inputSchema: {
-        timezone: z.string().optional().describe("IANA timezone, e.g. Asia/Karachi, UTC"),
+        timezone: z
+          .string()
+          .optional()
+          .describe(
+            "IANA timezone name such as 'Asia/Karachi', 'Europe/London' or 'America/New_York'. Omit it for UTC."
+          ),
       },
     },
     async ({ timezone }) => {
-      const tz = timezone || "UTC";
-      const now = new Date().toLocaleString("en-US", { timeZone: tz });
+      const tz = timezone?.trim() || "UTC";
+      const now = new Date();
+      let formatted: string;
+      try {
+        formatted = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          dateStyle: "full",
+          timeStyle: "long",
+        }).format(now);
+      } catch {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `Unknown timezone '${tz}'. Use an IANA name such as 'Asia/Karachi' or 'UTC'.`,
+            },
+          ],
+        };
+      }
       return {
-        content: [{ type: "text", text: `Current time in ${tz} is ${now}` }],
+        content: [
+          {
+            type: "text",
+            text: `Current time in ${tz}: ${formatted} (ISO ${now.toISOString()})`,
+          },
+        ],
       };
     }
   );
@@ -50,4 +85,4 @@ export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
     return handler(request, env, ctx);
   },
-}  satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler<Env>;
