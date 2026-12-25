@@ -22,6 +22,17 @@ type NoteMetadata = {
   createdAt: string;
 };
 
+// Shared recoverable error for Workers KV failures. The model can retry later.
+function storageUnavailable() {
+  return {
+    isError: true,
+    content: [{ type: "text" as const, text: "Notes storage is temporarily unavailable. Tell the user and try again in a moment." }],
+    structuredContent: {
+      error: "STORAGE_UNAVAILABLE",
+    },
+  };
+}
+
 function createServer(env: Env) {
   const server = new McpServer({
     name: "learn-mcp-step-02",
@@ -48,7 +59,9 @@ function createServer(env: Env) {
         prefix: PREFIX,
         limit,
         cursor,
-      });
+      }).catch(() => null);
+
+      if (!result) return storageUnavailable();
 
       const search = query?.toLowerCase().trim();
 
@@ -72,7 +85,7 @@ function createServer(env: Env) {
         content: [
           {
             type: "text",
-            text: `Found ${notes.length} note(s):\n${JSON.stringify(notes, null, 2)}${result.list_complete ? "" : "\nMore notes may be available on the next page."}`,
+            text: `Found ${notes.length} note(s).${result.list_complete ? "" : " More notes may be available on the next page."}`,
           },
         ],
         structuredContent: {
@@ -98,7 +111,12 @@ function createServer(env: Env) {
       },
     },
     async ({ id }) => {
-      const raw = await env.NOTES.get(`${PREFIX}${id}`);
+      let raw: string | null;
+      try {
+        raw = await env.NOTES.get(`${PREFIX}${id}`);
+      } catch {
+        return storageUnavailable();
+      }
 
       if (!raw) {
         return {
@@ -111,10 +129,22 @@ function createServer(env: Env) {
         };
       }
 
-      const note = JSON.parse(raw) as Note;
+      let note: Note;
+      try {
+        note = JSON.parse(raw) as Note;
+      } catch {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Note "${id}" could not be read because its stored data is damaged. Tell the user that this note cannot be read.` }],
+          structuredContent: {
+            error: "NOTE_UNREADABLE",
+            id,
+          },
+        };
+      }
 
       return {
-        content: [{ type: "text", text: `Retrieved note:\n${JSON.stringify(note, null, 2)}` }],
+        content: [{ type: "text", text: `Retrieved note "${note.title}" (${note.category}, created ${note.createdAt}). Full content is in structuredContent.note.` }],
         structuredContent: { note },
       };
     }
@@ -144,13 +174,17 @@ function createServer(env: Env) {
         createdAt,
       };
 
-      await env.NOTES.put(
-        `${PREFIX}${id}`,
-        JSON.stringify(note),
-        {
-          metadata: { title, category, createdAt },
-        }
-      );
+      try {
+        await env.NOTES.put(
+          `${PREFIX}${id}`,
+          JSON.stringify(note),
+          {
+            metadata: { title, category, createdAt },
+          }
+        );
+      } catch {
+        return storageUnavailable();
+      }
 
       return {
         content: [{ type: "text", text: `Created note "${title}" successfully. Note ID: ${id}` }],
@@ -177,7 +211,12 @@ function createServer(env: Env) {
     },
     async ({ id }) => {
       const key = `${PREFIX}${id}`;
-      const existing = await env.NOTES.get(key);
+      let existing: string | null;
+      try {
+        existing = await env.NOTES.get(key);
+      } catch {
+        return storageUnavailable();
+      }
 
       if (!existing) {
         return {
@@ -190,7 +229,11 @@ function createServer(env: Env) {
         };
       }
 
-      await env.NOTES.delete(key);
+      try {
+        await env.NOTES.delete(key);
+      } catch {
+        return storageUnavailable();
+      }
 
       return {
         content: [{ type: "text", text: `Deleted note "${id}" successfully.` }],

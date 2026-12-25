@@ -36,7 +36,7 @@ https://learn-mcp-step-02.iqrakhan2998.workers.dev/mcp
 
 - claude.png - Claude MCP connector test
 - chatgpt.png - ChatGPT MCP connector test
-- chatgpt2.png - ChatGPT MCP connector test
+- 2.png -  connector test
 
 ## Tool Design
 
