@@ -2,7 +2,7 @@
 
 ## Live MCP Server
 
-https://learn-mcp-step-03.iqrakhan2998.workers.dev
+https://learn-mcp-step-03.iqrakhan2998.workers.dev/mcp
 
 ## Implementation
 
