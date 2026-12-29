@@ -1,0 +1,22 @@
+{
+	"name": "learn-mcp-step-04",
+	"compatibility_date": "2026-12-27",
+	"main": "src/index.ts",
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "c78e036dbd894050b05da90dc06eaea9"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "fe629a70-1977-4615-8613-d381a9bd63c4"
+		}
+	],
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.iqrakhan2998.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-04.iqrakhan2998.workers.dev/mcp"
+	}
+}

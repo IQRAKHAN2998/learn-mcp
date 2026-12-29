@@ -1,0 +1,32 @@
+{
+	"name": "learn-mcp-step-04",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"typecheck": "wrangler types && tsc",
+		"cf-typegen": "wrangler types",
+		"auth:schema": "npx auth@latest generate --config src/auth.cli.ts --output migrations/auth-schema.sql -y"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.4.3",
+		"@cloudflare/workers-types": "^5.20261203.1",
+		"@types/better-sqlite3": "^9.6.0",
+		"@types/node": "^26.6.11",
+		"better-sqlite3": "^13.2.0",
+		"typescript": "^7.0.2",
+		"vitest": "~5.0.3",
+		"wrangler": "^4"
+	},
+	"dependencies": {
+		"@better-auth/cimd": "^1.7.32",
+		"@better-auth/mcp": "^1.7.32",
+		"@modelcontextprotocol/server": "^2.4.0",
+		"agents": "^0.34.1",
+		"better-auth": "^1.7.32",
+		"zod": "^4.6.7"
+	}
+}
