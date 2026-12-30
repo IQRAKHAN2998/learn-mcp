@@ -1,5 +1,9 @@
 # Step 05 notes: from one flat sheet to normalized tables
 
+## Live URL
+
+`https://learn-mcp-step-05.iqrakhan2998.workers.dev/mcp`
+
 ## The starting point
 
 `staging.flat_sales` is one row per product line of a sale. It holds 240 rows, 120 orders, and 12 customers. Every row repeats the customer and order details. Eight cells in `product_name` hold two products joined by ` + `.
@@ -263,10 +267,6 @@ UNION ALL SELECT 'order_items', count(*) FROM order_items WHERE org_id = 'REPLAC
 
 To fill it in, replace every `REPLACE_WITH_YOUR_COMPANY_ID` with the same company ID you passed to `npm run db:seed`. Keep the single quotes around it. Do not run the query while the placeholder is still in it: it would count zero rows and tell you nothing.
 
-## Live URL
-
-Live `/mcp` URL: _to be added after deployment_
-
 ## Reflection
 
-_To be written by the learner._
+The biggest thing I learned is that repeated data in one flat sheet is where wrong numbers come from. Going through the normal forms one step at a time (1NF, 2NF, 3NF) made it clear why customer and product details move into their own tables. Keeping `unit_price` as a copy on each order line was a useful lesson too: a past sale should not change when the catalog price changes. While working on the staging seed and `compare_designs`, I saw that empty data and real mismatched data are different things, so the tool has to report them differently. Next time I would add the same kind of safety checks to any seed script before it touches real data.
