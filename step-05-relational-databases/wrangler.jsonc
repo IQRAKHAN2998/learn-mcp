@@ -1,0 +1,16 @@
+{
+	"name": "learn-mcp-step-05",
+	"compatibility_date": "2026-12-29",
+	"main": "src/index.ts",
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-05-auth",
+			"database_id": "8156ae37-b6b8-43cd-abac-56cdb6e18f26"
+		}
+	],
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-05.iqrakhan2998.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-05.iqrakhan2998.workers.dev/mcp"
+	}
+}

@@ -1,0 +1,6 @@
+allowBuilds:
+  '@cloudflare/workerd-linux-64': true
+  core-js-pure: true
+  esbuild: true
+  workerd: true
+nodeLinker: hoisted

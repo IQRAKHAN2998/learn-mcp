@@ -1,0 +1,7 @@
+# Copy this file to .dev.vars and fill in the values. Never commit .dev.vars.
+# Generate a secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+MCP_RESOURCE=http://localhost:8787/mcp
+# Neon connection string for the learn_app role (not the owner). Use the dev branch for local runs.
+DATABASE_URL=postgresql://learn_app:REPLACE_WITH_PASSWORD@REPLACE_WITH_HOST/REPLACE_WITH_DATABASE?sslmode=require
